@@ -868,7 +868,7 @@
                     label: {
                         display: true,
                         content: `${tradeTypeText}: $${gameState.lastTradePrice.toFixed(2)}`,
-                        position: 'end',
+                        position: 'start',
                         backgroundColor: 'rgba(245, 158, 11, 0.8)',
                         color: '#fff',
                         font: { size: 10 }
@@ -1058,8 +1058,7 @@
             if (gameState.holdings > 0 && gameState.entryPrice && gameState.marginUsed > 0) {
                 const effectiveLeverage = getEffectiveLeverage();
                 if (effectiveLeverage > 1) {
-                    const totalCapital = gameState.cash + gameState.marginUsed;
-                    gameState.liquidationPrice = gameState.entryPrice * (1 - totalCapital / (gameState.marginUsed * effectiveLeverage));
+                    gameState.liquidationPrice = gameState.entryPrice * (1 - 1 / effectiveLeverage);
                 }
             }
 
@@ -1102,8 +1101,7 @@
             if (gameState.holdings > 0 && gameState.entryPrice && gameState.marginUsed > 0) {
                 const effectiveLeverage = getEffectiveLeverage();
                 if (effectiveLeverage > 1) {
-                    const totalCapital = gameState.cash + gameState.marginUsed;
-                    gameState.liquidationPrice = gameState.entryPrice * (1 - totalCapital / (gameState.marginUsed * effectiveLeverage));
+                    gameState.liquidationPrice = gameState.entryPrice * (1 - 1 / effectiveLeverage);
                 }
             }
 
@@ -1136,8 +1134,7 @@
             if (gameState.holdings > 0 && gameState.entryPrice && gameState.marginUsed > 0) {
                 const effectiveLeverage = getEffectiveLeverage();
                 if (effectiveLeverage > 1) {
-                    const totalCapital = gameState.cash + gameState.marginUsed;
-                    gameState.liquidationPrice = gameState.entryPrice * (1 - totalCapital / (gameState.marginUsed * effectiveLeverage));
+                    gameState.liquidationPrice = gameState.entryPrice * (1 - 1 / effectiveLeverage);
                 }
             }
 
@@ -1302,8 +1299,7 @@
             } else if (gameState.marginUsed > 0) {
                 const effectiveLeverage = getEffectiveLeverage();
                 if (effectiveLeverage > 1) {
-                    const totalCapital = gameState.cash + gameState.marginUsed;
-                    gameState.liquidationPrice = gameState.entryPrice * (1 - totalCapital / (gameState.marginUsed * effectiveLeverage));
+                    gameState.liquidationPrice = gameState.entryPrice * (1 - 1 / effectiveLeverage);
                 }
             }
 
@@ -1413,12 +1409,11 @@
 
                 // 计算强制平仓价格
                 // 使用有效杠杆（综合所有持仓的杠杆）而不是当前杠杆设置
-                // 公式：liquidationPrice = entryPrice × (1 - totalCapital / (margin × effectiveLeverage))
-                // 其中 totalCapital = cash + marginUsed（所有资金）
+                // 公式：liquidationPrice = entryPrice × (1 - 1 / effectiveLeverage)
+                // 强制平仓价格只与入场价格和杠杆倍数有关，与现金无关
                 const effectiveLeverage = getEffectiveLeverage();
                 if (effectiveLeverage > 1) {
-                    const totalCapital = gameState.cash + gameState.marginUsed;
-                    gameState.liquidationPrice = gameState.entryPrice * (1 - totalCapital / (gameState.marginUsed * effectiveLeverage));
+                    gameState.liquidationPrice = gameState.entryPrice * (1 - 1 / effectiveLeverage);
                     showMessage(`买入 ${actualQuantity} 股 (${gameState.leverage}x杠杆)，保证金 $${margin.toFixed(0)}，有效杠杆 ${effectiveLeverage.toFixed(2)}x，强制平仓价: $${gameState.liquidationPrice.toFixed(2)}`, 'success');
                 } else {
                     gameState.liquidationPrice = null;
@@ -1474,8 +1469,7 @@
                     // 部分卖出后重新计算强制平仓价，使用有效杠杆
                     const effectiveLeverage = getEffectiveLeverage();
                     if (effectiveLeverage > 1) {
-                        const totalCapital = gameState.cash + gameState.marginUsed;
-                        gameState.liquidationPrice = gameState.entryPrice * (1 - totalCapital / (gameState.marginUsed * effectiveLeverage));
+                        gameState.liquidationPrice = gameState.entryPrice * (1 - 1 / effectiveLeverage);
                     } else {
                         gameState.liquidationPrice = null;
                     }
